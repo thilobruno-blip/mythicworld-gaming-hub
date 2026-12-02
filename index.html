@@ -1,0 +1,199 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b1d">
+  <title>MYTHICWORLD | Gaming Hub</title>
+  <style>
+    :root{
+      --bg:#0b0812;--panel:#151020;--panel2:#1d1530;--purple:#9b5cff;
+      --purple2:#c18aff;--text:#f6f1ff;--muted:#a99dbb;--line:#302344;
+      --green:#68e6a5;--shadow:0 18px 55px rgba(0,0,0,.35)
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 75% -10%,#38205c 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+    aside{position:sticky;top:0;height:100vh;padding:27px 18px;background:rgba(13,9,22,.92);border-right:1px solid var(--line);backdrop-filter:blur(16px);display:flex;flex-direction:column;z-index:5}
+    .brand{display:flex;align-items:center;gap:12px;padding:4px 9px 28px}
+    .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#bd82ff,#6d35c5);display:grid;place-items:center;font-size:23px;box-shadow:0 0 25px #9b5cff55}
+    .brand strong{display:block;letter-spacing:1.5px;font-size:15px}
+    .brand small{color:var(--muted);font-size:10px;letter-spacing:2px}
+    .nav-label{font-size:10px;color:#786b8b;letter-spacing:2px;padding:13px 12px 9px}
+    nav{display:grid;gap:6px}
+    nav a{padding:12px 13px;border-radius:11px;color:#b9aec8;font-size:14px;display:flex;align-items:center;gap:12px;transition:.2s}
+    nav a:hover,nav a.active{background:linear-gradient(90deg,#8b4be52c,transparent);color:white;box-shadow:inset 3px 0 var(--purple)}
+    nav a span{width:20px;text-align:center;font-size:17px}
+    .side-bottom{margin-top:auto;background:linear-gradient(145deg,#241638,#171022);border:1px solid var(--line);padding:15px;border-radius:15px}
+    .side-bottom p{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0 12px}
+    .tiny-btn{display:block;text-align:center;background:#8c4ee8;padding:9px;border-radius:9px;font-size:12px;font-weight:700}
+    main{min-width:0;padding:27px clamp(18px,4vw,55px) 55px;max-width:1500px;width:100%;margin:auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
+    .crumb{color:var(--muted);font-size:13px}.crumb b{color:#fff}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .status{font-size:12px;color:var(--green);background:#68e6a511;border:1px solid #68e6a533;padding:8px 11px;border-radius:30px}
+    .avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#39245a;border:1px solid #7650a4}
+    .hero{position:relative;overflow:hidden;border:1px solid #57377c;border-radius:23px;padding:clamp(25px,5vw,54px);background:linear-gradient(110deg,rgba(33,19,53,.97),rgba(22,14,35,.85)),radial-gradient(circle at 80% 40%,#8d4bdf,transparent 40%);box-shadow:var(--shadow);min-height:280px}
+    .hero:after{content:"✦";position:absolute;right:9%;top:12%;font-size:170px;color:#b77aff12;text-shadow:0 0 70px #a45bff55;transform:rotate(12deg)}
+    .eyebrow{color:var(--purple2);font-size:11px;letter-spacing:3px;font-weight:800}
+    h1{font-size:clamp(34px,5vw,58px);line-height:1.03;margin:13px 0 12px;letter-spacing:-2px}
+    h1 em{font-style:normal;color:var(--purple2);text-shadow:0 0 30px #9b5cff66}
+    .hero p{color:#c4b8d2;max-width:510px;line-height:1.7;margin:0 0 23px;font-size:14px}
+    .buttons{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:1px solid #694694;background:#8c4ee8;color:white;border-radius:10px;padding:11px 16px;font-weight:750;font-size:13px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 25px #8c4ee833}
+    .btn.secondary{background:#ffffff08;border-color:#554367;color:#e8ddf5}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:34px 0 16px}
+    h2{font-size:19px;margin:0;letter-spacing:-.3px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .link-more{font-size:12px;color:var(--purple2)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .stat,.tile,.panel{background:linear-gradient(145deg,#191226,#120d1b);border:1px solid var(--line);border-radius:16px}
+    .stat{padding:17px;display:flex;gap:13px;align-items:center}
+    .stat-icon{width:42px;height:42px;border-radius:12px;background:#9b5cff1b;display:grid;place-items:center;font-size:20px}
+    .stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:16px;margin-top:3px}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .tile{padding:19px;transition:.22s;position:relative;overflow:hidden}
+    .tile:hover{transform:translateY(-4px);border-color:#7650a4;box-shadow:0 12px 30px #0005}
+    .tile-icon{font-size:25px;margin-bottom:13px}
+    .tile h3{margin:0 0 7px;font-size:15px}.tile p{margin:0;color:var(--muted);font-size:12px;line-height:1.6;min-height:39px}
+    .tile .arrow{display:inline-block;color:var(--purple2);font-size:12px;margin-top:14px}
+    .bottom-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:15px}
+    .panel{padding:20px}.panel h3{font-size:15px;margin:0 0 15px}
+    .update{display:flex;gap:12px;padding:11px 0;border-top:1px solid #2b2039}
+    .update:first-of-type{border-top:0}.update-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#9b5cff1b;display:grid;place-items:center}
+    .update strong{font-size:12px}.update p{font-size:11px;color:var(--muted);margin:4px 0 0}
+    .server-box{background:#100b18;border:1px dashed #624487;padding:13px;border-radius:11px;margin:12px 0}
+    .server-box small{color:var(--muted);font-size:10px;letter-spacing:1px}.server-line{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px}
+    code{color:#d8baff;font-size:13px;overflow-wrap:anywhere}
+    .copy{background:#35234b;border:0;color:#e9d8ff;padding:7px 10px;border-radius:7px;font-size:11px;cursor:pointer}
+    .tag{font-size:10px;color:var(--green);background:#68e6a511;padding:5px 8px;border-radius:20px}
+    footer{margin-top:35px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#786d87;font-size:11px}
+    .mobile-menu{display:none}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}aside{height:auto;position:relative;padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.nav-label,.side-bottom{display:none}nav{display:flex;overflow:auto;margin-top:12px;padding-bottom:2px}nav a{white-space:nowrap;padding:9px 11px;font-size:12px}main{padding-top:20px}.tiles{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:600px){.topbar{margin-bottom:20px}.status{display:none}.stats{grid-template-columns:1fr}.stat{padding:13px}.tiles{grid-template-columns:1fr}.bottom-grid{grid-template-columns:1fr}.hero{min-height:0}.hero:after{right:-15%;font-size:120px}footer{flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <a class="brand" href="#home">
+      <div class="brand-mark">✦</div>
+      <div><strong>MYTHICWORLD</strong><small>GAMING HUB</small></div>
+    </a>
+    <div class="nav-label">MENÜ</div>
+    <nav>
+      <a class="active" href="#home"><span>⌂</span>Dashboard</a>
+      <a href="#games"><span>🎮</span>Games</a>
+      <a href="#resourcepacks"><span>🧱</span>Resourcepacks</a>
+      <a href="#voice"><span>🎙️</span>Voice Studio</a>
+      <a href="#news"><span>▤</span>News & Updates</a>
+      <a href="#community"><span>♧</span>Community</a>
+    </nav>
+    <div class="side-bottom">
+      <strong style="font-size:13px">Dein Abenteuer wartet</strong>
+      <p>Schau vorbei und entdecke die Welt von MYTHICWORLD.</p>
+      <a class="tiny-btn" href="#community">Community ansehen ↗</a>
+    </div>
+  </aside>
+
+  <main id="home">
+    <div class="topbar">
+      <div class="crumb">MYTHICWORLD <span style="color:#6e5c81">/</span> <b>Dashboard</b></div>
+      <div class="top-actions"><span class="status">● HUB BEREIT</span><div class="avatar">✦</div></div>
+    </div>
+
+    <section class="hero">
+      <div class="eyebrow">WILLKOMMEN IM UNIVERSUM</div>
+      <h1>ENTER <em>MYTHICWORLD</em></h1>
+      <p>Dein zentraler Ort für Gaming, Minecraft, Resourcepacks und alles rund um unsere Community. Bereit für dein nächstes Abenteuer?</p>
+      <div class="buttons">
+        <a class="btn" href="#games">✦ Hub entdecken</a>
+        <a class="btn secondary" href="#community">Community öffnen ↗</a>
+      </div>
+    </section>
+
+    <div class="section-head"><div><h2>Deine Übersicht</h2><p>Alles Wichtige auf einen Blick</p></div></div>
+    <section class="stats">
+      <div class="stat"><div class="stat-icon">🌌</div><div><small>DEIN UNIVERSUM</small><strong>MYTHICWORLD</strong></div></div>
+      <div class="stat"><div class="stat-icon">🧩</div><div><small>HUB-BEREICHE</small><strong>6 Bereiche</strong></div></div>
+      <div class="stat"><div class="stat-icon">⚡</div><div><small>STATUS</small><strong style="color:var(--green)">Bereit zum Start</strong></div></div>
+    </section>
+
+    <div class="section-head" id="games"><div><h2>Hub-Bereiche</h2><p>Wähle aus, was du entdecken möchtest</p></div><a class="link-more" href="#community">Mehr entdecken →</a></div>
+    <section class="tiles">
+      <a class="tile" href="#games"><div class="tile-icon">🎮</div><h3>Games</h3><p>Entdecke deine Spiele und Gaming-Projekte an einem Ort.</p><span class="arrow">Bereich öffnen ↗</span></a>
+      <a class="tile" id="resourcepacks" href="#resourcepacks-info"><div class="tile-icon">🧱</div><h3>Resourcepacks</h3><p>Hier kannst du deine Minecraft-Resourcepacks sammeln und vorstellen.</p><span class="arrow">Bereich öffnen ↗</span></a>
+      <a class="tile" id="voice" href="#voice-info"><div class="tile-icon">🎙️</div><h3>Voice Studio</h3><p>Schreibe einen Text und lass ihn dir vom Browser vorlesen.</p><span class="arrow">Studio öffnen ↗</span></a>
+      <a class="tile" href="#news"><div class="tile-icon">📰</div><h3>News & Updates</h3><p>Neuigkeiten, Änderungen und kommende Features im Überblick.</p><span class="arrow">News ansehen ↗</span></a>
+      <a class="tile" href="#community"><div class="tile-icon">👥</div><h3>Community</h3><p>Finde hier später deine Discord- und Community-Links.</p><span class="arrow">Community öffnen ↗</span></a>
+      <a class="tile" href="#settings"><div class="tile-icon">⚙️</div><h3>Einstellungen</h3><p>Dein Hub, deine Links und deine persönlichen Anpassungen.</p><span class="arrow">Einstellungen ↗</span></a>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="panel" id="news">
+        <h3>✧ Neuigkeiten</h3>
+        <div class="update"><div class="update-icon">🚀</div><div><strong>MYTHICWORLD Hub ist gestartet</strong><p>Die erste Version deiner Gaming-Zentrale ist bereit.</p></div></div>
+        <div class="update"><div class="update-icon">🧱</div><div><strong>Resourcepacks-Bereich</strong><p>Hier kannst du später deine Downloads verlinken.</p></div></div>
+        <div class="update"><div class="update-icon">✨</div><div><strong>Mehr Features folgen</strong><p>Ergänze neue Bereiche, sobald dein Projekt wächst.</p></div></div>
+      </section>
+      <section class="panel" id="community">
+        <h3>🌐 Server & Community</h3>
+        <span class="tag">DEINE SERVER-INFOS</span>
+        <div class="server-box"><small>MINECRAFT SERVER-IP</small><div class="server-line"><code>DEINE-SERVER-IP</code><button class="copy" onclick="copyText('DEINE-SERVER-IP',this)">Kopieren</button></div></div>
+        <div class="server-box"><small>DISCORD-EINLADUNG</small><div class="server-line"><code>Discord-Link einfügen</code><button class="copy" onclick="alert('Ersetze diesen Text im HTML durch deinen Discord-Einladungslink.')">Info</button></div></div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6">Ersetze die Platzhalter durch deine echten Links, damit Besucher dich finden können.</p>
+      </section>
+    </div>
+
+    <section class="panel" id="voice-info" style="margin-top:15px">
+      <h3>🎙️ Mini Voice Studio</h3>
+      <p style="color:var(--muted);font-size:12px">Gib einen Text ein und teste die Vorlesefunktion deines Browsers. Für echte KI-Stimmen kannst du später einen sicheren Dienst wie ElevenLabs anbinden.</p>
+      <textarea id="voiceText" rows="3" placeholder="Willkommen auf MYTHICWORLD!" style="width:100%;resize:vertical;background:#0e0a16;border:1px solid var(--line);border-radius:10px;padding:12px;color:white;font:inherit;margin:8px 0 10px"></textarea>
+      <div class="buttons"><button class="btn" onclick="speakText()">▶ Text vorlesen</button><button class="btn secondary" onclick="stopSpeech()">■ Stop</button></div>
+    </section>
+    <section class="panel" id="resourcepacks-info" style="margin-top:15px">
+      <h3>🧱 Resourcepacks</h3>
+      <p style="color:var(--muted);font-size:12px;line-height:1.6">Deine Resourcepacks können hier als Download-Links erscheinen. Füge später deine Dateien oder GitHub-Release-Links hinzu.</p>
+    </section>
+    <section class="panel" id="settings" style="margin-top:15px">
+      <h3>⚙️ Einstellungen & Anpassung</h3>
+      <p style="color:var(--muted);font-size:12px;line-height:1.6">Tipp: Suche im HTML nach <code>DEINE-SERVER-IP</code> und <code>Discord-Link einfügen</code>, um deine eigenen Angaben einzutragen.</p>
+    </section>
+    <footer><span>© 2026 MYTHICWORLD · Fan-made Gaming Hub</span><span>Made for your next adventure ✦</span></footer>
+  </main>
+</div>
+<script>
+  function copyText(text,button){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(()=>{button.textContent='Kopiert!';setTimeout(()=>button.textContent='Kopieren',1500)});
+    }else{button.textContent='Nicht verfügbar';setTimeout(()=>button.textContent='Kopieren',1500)}
+  }
+  function speakText(){
+    const text=document.getElementById('voiceText').value.trim();
+    if(!text){alert('Bitte gib zuerst einen Text ein.');return}
+    if(!('speechSynthesis' in window)){alert('Dein Browser unterstützt die Vorlesefunktion leider nicht.');return}
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang='de-DE';utterance.rate=1;utterance.pitch=1;
+    speechSynthesis.speak(utterance);
+  }
+  function stopSpeech(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+  const links=document.querySelectorAll('nav a');
+  const sections=[...links].map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll',()=>{
+    let current='home';
+    sections.forEach(section=>{if(section.getBoundingClientRect().top<150)current=section.id});
+    links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+  });
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Erstellt: {path} ({path.stat().st_size:,} Bytes)")
